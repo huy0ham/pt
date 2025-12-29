@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn tập Phân tích Thiết kế Hướng đối tượng với UML</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf, #e040fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #94a3b8;
+            font-size: 1rem;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #00d4ff;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-top: 5px;
+        }
+
+        /* Category Tabs */
+        .category-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 25px;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            height: 8px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        /* Question Card */
+        .question-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .question-number {
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            color: #fff;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .question-category {
+            background: rgba(123, 44, 191, 0.3);
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            color: #e040fb;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            line-height: 1.7;
+            margin-bottom: 25px;
+            color: #e2e8f0;
+        }
+
+        /* Answer Options */
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option:hover:not(.disabled) {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(0, 212, 255, 0.5);
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            border-color: #00d4ff;
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .option.correct {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.2);
+        }
+
+        .option.wrong {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .option-letter {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .option.correct .option-letter {
+            background: #10b981;
+        }
+
+        .option.wrong .option-letter {
+            background: #ef4444;
+        }
+
+        .option-text {
+            flex: 1;
+            line-height: 1.5;
+        }
+
+        .option-icon {
+            font-size: 1.3rem;
+        }
+
+        /* Explanation Box */
+        .explanation-box {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 12px;
+            animation: slideDown 0.4s ease;
+            display: none;
+        }
+
+        .explanation-box.show {
+            display: block;
+        }
+
+        .explanation-box.correct {
+            background: rgba(16, 185, 129, 0.15);
+            border-left: 4px solid #10b981;
+        }
+
+        .explanation-box.wrong {
+            background: rgba(239, 68, 68, 0.15);
+            border-left: 4px solid #ef4444;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .explanation-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .explanation-title.correct {
+            color: #10b981;
+        }
+
+        .explanation-title.wrong {
+            color: #ef4444;
+        }
+
+        .explanation-text {
+            color: #cbd5e1;
+            line-height: 1.7;
+        }
+
+        .explanation-text strong {
+            color: #00d4ff;
+        }
+
+        /* Navigation Buttons */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .nav-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn.prev {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .nav-btn.next {
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            color: #fff;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Results Screen */
+        .results-screen {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .results-screen.show {
+            display: block;
+        }
+
+        .results-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+        }
+
+        .results-title {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .results-score {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #00d4ff;
+            margin: 20px 0;
+        }
+
+        .results-message {
+            font-size: 1.2rem;
+            color: #94a3b8;
+            margin-bottom: 30px;
+        }
+
+        .results-stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+
+        .result-stat {
+            text-align: center;
+        }
+
+        .result-stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .result-stat-value.correct {
+            color: #10b981;
+        }
+
+        .result-stat-value.wrong {
+            color: #ef4444;
+        }
+
+        .result-stat-label {
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        .restart-btn {
+            padding: 15px 40px;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            border: none;
+            border-radius: 30px;
+            color: #fff;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4);
+        }
+
+        /* Start Screen */
+        .start-screen {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .start-screen h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #e2e8f0;
+        }
+
+        .start-screen p {
+            color: #94a3b8;
+            margin-bottom: 30px;
+            line-height: 1.7;
+        }
+
+        .topic-list {
+            text-align: left;
+            max-width: 400px;
+            margin: 0 auto 30px;
+        }
+
+        .topic-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: #cbd5e1;
+        }
+
+        .topic-icon {
+            color: #00d4ff;
+        }
+
+        .start-btn {
+            padding: 15px 50px;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            border: none;
+            border-radius: 30px;
+            color: #fff;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4);
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.5rem;
+            }
+
+            .stats-bar {
+                flex-wrap: wrap;
+                gap: 20px;
+            }
+
+            .question-card {
+                padding: 20px;
+            }
+
+            .question-text {
+                font-size: 1rem;
+            }
+
+            .nav-buttons {
+                flex-direction: column;
+            }
+
+            .nav-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        /* Code block styling */
+        code {
+            background: rgba(0, 212, 255, 0.2);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #00d4ff;
+        }
+
+        /* Review Mode */
+        .review-btn {
+            padding: 12px 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .review-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Ôn tập Phân tích Thiết kế Hướng đối tượng</h1>
+            <p>Ngôn ngữ mô hình hóa thống nhất UML</p>
+        </header>
+
+        <!-- Start Screen -->
+        <div id="startScreen" class="question-card start-screen">
+            <h2>🎯 Chào mừng bạn đến với bài ôn tập!</h2>
+            <p>Bài trắc nghiệm này giúp bạn ôn tập các kiến thức về Phân tích và Thiết kế Hướng đối tượng với UML.</p>
+            
+            <div class="topic-list">
+                <div class="topic-item">
+                    <span class="topic-icon">✓</span>
+                    <span>Khái niệm cơ bản về OOP</span>
+                </div>
+                <div class="topic-item">
+                    <span class="topic-icon">✓</span>
+                    <span>Biểu đồ Ca sử dụng (Use Case)</span>
+                </div>
+                <div class="topic-item">
+                    <span class="topic-icon">✓</span>
+                    <span>Biểu đồ Lớp (Class Diagram)</span>
+                </div>
+                <div class="topic-item">
+                    <span class="topic-icon">✓</span>
+                    <span>Biểu đồ Trình tự (Sequence)</span>
+                </div>
+                <div class="topic-item">
+                    <span class="topic-icon">✓</span>
+                    <span>Biểu đồ Trạng thái (State)</span>
+                </div>
+                <div class="topic-item">
+                    <span class="topic-icon">✓</span>
+                    <span>Biểu đồ Hoạt động (Activity)</span>
+                </div>
+                <div class="topic-item">
+                    <span class="topic-icon">✓</span>
+                    <span>Biểu đồ Cộng tác (Collaboration)</span>
+                </div>
+            </div>
+
+            <button class="start-btn" onclick="startQuiz()">🚀 Bắt đầu làm bài</button>
+        </div>
+
+        <!-- Stats Bar -->
+        <div id="statsBar" class="stats-bar" style="display: none;">
+            <div class="stat-item">
+                <div class="stat-value" id="correctCount">0</div>
+                <div class="stat-label">Đúng ✓</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="wrongCount">0</div>
+                <div class="stat-label">Sai ✗</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="currentScore">0%</div>
+                <div class="stat-label">Điểm số</div>
+            </div>
+        </div>
+
+        <!-- Category Tabs -->
+        <div id="categoryTabs" class="category-tabs" style="display: none;">
+            <button class="tab-btn active" data-category="all">Tất cả</button>
+            <button class="tab-btn" data-category="oop">OOP</button>
+            <button class="tab-btn" data-category="usecase">Use Case</button>
+            <button class="tab-btn" data-category="class">Class</button>
+            <button class="tab-btn" data-category="sequence">Sequence</button>
+            <button class="tab-btn" data-category="state">State</button>
+            <button class="tab-btn" data-category="activity">Activity</button>
+            <button class="tab-btn" data-category="collaboration">Collaboration</button>
+        </div>
+
+        <!-- Progress -->
+        <div id="progressSection" style="display: none;">
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+            </div>
+            <div class="progress-text" id="progressText">Câu 1 / 50</div>
+        </div>
+
+        <!-- Question Card -->
+        <div id="questionCard" class="question-card" style="display: none;">
+            <div class="question-header">
+                <div class="question-number" id="questionNumber">1</div>
+                <div class="question-category" id="questionCategory">OOP</div>
+            </div>
+            <div class="question-text" id="questionText"></div>
+            <div class="options-container" id="optionsContainer"></div>
+            
+            <div class="explanation-box" id="explanationBox">
+                <div class="explanation-title" id="explanationTitle">
+                    <span id="explanationIcon">✓</span>
+                    <span id="explanationLabel">Chính xác!</span>
+                </div>
+                <div class="explanation-text" id="explanationText"></div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="nav-btn prev" id="prevBtn" onclick="prevQuestion()">
+                    ← Câu trước
+                </button>
+                <button class="nav-btn next" id="nextBtn" onclick="nextQuestion()">
+                    Câu tiếp →
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="resultsScreen" class="question-card results-screen">
+            <div class="results-icon">🎉</div>
+            <h2 class="results-title">Hoàn thành bài ôn tập!</h2>
+            <div class="results-score" id="finalScore">0%</div>
+            <div class="results-message" id="resultsMessage">Bạn đã hoàn thành xuất sắc!</div>
+            
+            <div class="results-stats">
+                <div class="result-stat">
+                    <div class="result-stat-value correct" id="finalCorrect">0</div>
+                    <div class="result-stat-label">Câu đúng</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-value wrong" id="finalWrong">0</div>
+                    <div class="result-stat-label">Câu sai</div>
+                </div>
+            </div>
+
+            <button class="restart-btn" onclick="restartQuiz()">🔄 Làm lại</button>
+            <button class="review-btn" onclick="reviewQuiz()">📋 Xem lại đáp án</button>
+        </div>
+    </div>
+
+    <script>
+        // Question Database
+        const allQuestions = [
+            // OOP Basics
+            {
+                id: 1,
+                category: "oop",
+                categoryName: "Khái niệm OOP",
+                question: "Đâu là đặc trưng KHÔNG phải của phương pháp hướng đối tượng?",
+                options: [
+                    "Đóng gói (Encapsulation)",
+                    "Kế thừa (Inheritance)",
+                    "Phân rã chức năng (Functional Decomposition)",
+                    "Đa hình (Polymorphism)"
+                ],
+                correct: 2,
+                explanation: "<strong>Phân rã chức năng</strong> là đặc trưng của phương pháp <strong>hướng chức năng (Structured)</strong>, không phải hướng đối tượng. Bốn đặc trưng chính của OOP là: <strong>Đóng gói, Kế thừa, Đa hình và Trừu tượng</strong>."
+            },
+            {
+                id: 2,
+                category: "oop",
+                categoryName: "Khái niệm OOP",
+                question: "Tính chất nào cho phép một phương thức có thể thực hiện khác nhau tùy vào đối tượng gọi nó?",
+                options: [
+                    "Tính đóng gói (Encapsulation)",
+                    "Tính kế thừa (Inheritance)",
+                    "Tính đa hình (Polymorphism)",
+                    "Tính trừu tượng (Abstraction)"
+                ],
+                correct: 2,
+                explanation: "<strong>Tính đa hình (Polymorphism)</strong> cho phép cùng một phương thức có thể thực hiện khác nhau tùy thuộc vào đối tượng gọi nó. Ví dụ: phương thức <code>tinhDienTich()</code> sẽ tính khác nhau cho hình tròn, hình vuông, hình tam giác."
+            },
+            {
+                id: 3,
+                category: "oop",
+                categoryName: "Khái niệm OOP",
+                question: "Trong OOP, 'Đối tượng' được định nghĩa như thế nào?",
+                options: [
+                    "Là một bản thiết kế cho các thực thể",
+                    "Là một thể hiện cụ thể của một lớp",
+                    "Là một phương thức của lớp",
+                    "Là một thuộc tính của lớp"
+                ],
+                correct: 1,
+                explanation: "<strong>Đối tượng (Object)</strong> là một thể hiện cụ thể (instance) của một lớp. Đối tượng có: <strong>Định danh</strong> (phân biệt với đối tượng khác), <strong>Trạng thái</strong> (giá trị các thuộc tính), và <strong>Hành vi</strong> (các phương thức)."
+            },
+            {
+                id: 4,
+                category: "oop",
+                categoryName: "Khái niệm OOP",
+                question: "Ký hiệu '-' đứng trước thuộc tính trong biểu đồ lớp UML có ý nghĩa gì?",
+                options: [
+                    "public - công khai",
+                    "private - riêng tư",
+                    "protected - được bảo vệ",
+                    "package - trong gói"
+                ],
+                correct: 1,
+                explanation: "Trong UML, các ký hiệu phạm vi truy cập: <strong>'+' là public</strong> (mọi đối tượng truy cập được), <strong>'-' là private</strong> (chỉ trong lớp), <strong>'#' là protected</strong> (lớp đó và lớp con), <strong>'~' là package</strong>."
+            },
+            {
+                id: 5,
+                category: "oop",
+                categoryName: "Khái niệm OOP",
+                question: "Nguyên lý nào giúp che giấu chi tiết bên trong và chỉ cho phép truy cập thông qua giao diện công khai?",
+                options: [
+                    "Kế thừa (Inheritance)",
+                    "Đa hình (Polymorphism)",
+                    "Đóng gói (Encapsulation)",
+                    "Tổng quát hóa (Generalization)"
+                ],
+                correct: 2,
+                explanation: "<strong>Đóng gói (Encapsulation)</strong> là nguyên lý gộp dữ liệu và phương thức vào trong một lớp, đồng thời che giấu chi tiết bên trong. Bên ngoài chỉ có thể truy cập thông qua các phương thức công khai (public methods)."
+            },
+            {
+                id: 6,
+                category: "oop",
+                categoryName: "Khái niệm OOP",
+                question: "Ưu điểm chính của phương pháp hướng đối tượng so với hướng chức năng là gì?",
+                options: [
+                    "Chạy nhanh hơn",
+                    "Dễ bảo trì và tái sử dụng",
+                    "Ít tốn bộ nhớ hơn",
+                    "Đơn giản hơn để học"
+                ],
+                correct: 1,
+                explanation: "Phương pháp OOP có ưu điểm: <strong>Dễ bảo trì</strong> (thay đổi chỉ ảnh hưởng cục bộ), <strong>Tái sử dụng cao</strong> (nhờ kế thừa), <strong>An toàn dữ liệu</strong> (nhờ đóng gói), <strong>Phù hợp thực tế</strong> (mô hình hóa như thế giới thực)."
+            },
+
+            // Use Case Diagram
+            {
+                id: 7,
+                category: "usecase",
+                categoryName: "Biểu đồ Use Case",
+                question: "Biểu đồ Ca sử dụng (Use Case Diagram) được sử dụng trong giai đoạn nào?",
+                options: [
+                    "Giai đoạn lập trình",
+                    "Giai đoạn xác định yêu cầu",
+                    "Giai đoạn kiểm thử",
+                    "Giai đoạn triển khai"
+                ],
+                correct: 1,
+                explanation: "Biểu đồ Use Case được sử dụng trong <strong>giai đoạn xác định yêu cầu</strong> để mô tả các chức năng của hệ thống từ góc nhìn người dùng bên ngoài. Đây là biểu đồ đầu tiên cần xây dựng trong quá trình phân tích."
+            },
+            {
+                id: 8,
+                category: "usecase",
+                categoryName: "Biểu đồ Use Case",
+                question: "Tác nhân (Actor) trong biểu đồ Use Case là gì?",
+                options: [
+                    "Một chức năng của hệ thống",
+                    "Người hoặc hệ thống bên ngoài tương tác với hệ thống",
+                    "Một lớp trong hệ thống",
+                    "Một đối tượng trong hệ thống"
+                ],
+                correct: 1,
+                explanation: "<strong>Tác nhân (Actor)</strong> là người, thiết bị, hoặc hệ thống bên ngoài có tương tác với hệ thống đang xây dựng. Tác nhân được biểu diễn bằng hình người que (stick figure) cùng với tên gọi."
+            },
+            {
+                id: 9,
+                category: "usecase",
+                categoryName: "Biểu đồ Use Case",
+                question: "Quan hệ <<include>> trong biểu đồ Use Case có ý nghĩa gì?",
+                options: [
+                    "Ca sử dụng con mở rộng ca sử dụng cha",
+                    "Ca sử dụng cơ sở BẮT BUỘC gọi ca sử dụng được include",
+                    "Ca sử dụng cơ sở TÙY CHỌN gọi ca sử dụng được include",
+                    "Hai ca sử dụng kế thừa từ nhau"
+                ],
+                correct: 1,
+                explanation: "<strong><<include>></strong> nghĩa là ca sử dụng cơ sở <strong>BẮT BUỘC</strong> phải gọi ca sử dụng được include. Ví dụ: 'Mua hàng' <<include>> 'Đăng nhập' - muốn mua hàng thì bắt buộc phải đăng nhập."
+            },
+            {
+                id: 10,
+                category: "usecase",
+                categoryName: "Biểu đồ Use Case",
+                question: "Quan hệ <<extend>> khác với <<include>> ở điểm nào?",
+                options: [
+                    "<<extend>> là bắt buộc, <<include>> là tùy chọn",
+                    "<<extend>> là tùy chọn, <<include>> là bắt buộc",
+                    "Không có sự khác biệt",
+                    "<<extend>> dùng cho tác nhân, <<include>> dùng cho ca sử dụng"
+                ],
+                correct: 1,
+                explanation: "<strong><<extend>></strong> là quan hệ <strong>TÙY CHỌN</strong> - ca sử dụng mở rộng chỉ được thực hiện trong điều kiện nhất định. Ví dụ: 'Thanh toán' <<extend>> 'Thanh toán bằng thẻ' - khách có thể chọn hoặc không."
+            },
+            {
+                id: 11,
+                category: "usecase",
+                categoryName: "Biểu đồ Use Case",
+                question: "Tên của Ca sử dụng (Use Case) nên được đặt như thế nào?",
+                options: [
+                    "Bắt đầu bằng danh từ",
+                    "Bắt đầu bằng động từ",
+                    "Bắt đầu bằng tính từ",
+                    "Không có quy tắc"
+                ],
+                correct: 1,
+                explanation: "Tên Ca sử dụng phải <strong>bắt đầu bằng động từ</strong>, mô tả hành động mà hệ thống thực hiện. Ví dụ: 'Đăng nhập', 'Mua hàng', 'Thanh toán', 'Xem báo cáo'. Tên của Tác nhân thì là danh từ."
+            },
+            {
+                id: 12,
+                category: "usecase",
+                categoryName: "Biểu đồ Use Case",
+                question: "Để xác định các tác nhân của hệ thống, ta cần trả lời câu hỏi nào?",
+                options: [
+                    "Hệ thống có những lớp nào?",
+                    "Ai sẽ sử dụng các chức năng chính của hệ thống?",
+                    "Thuật toán được cài đặt như thế nào?",
+                    "Dữ liệu được lưu trữ ở đâu?"
+                ],
+                correct: 1,
+                explanation: "Để xác định tác nhân, cần trả lời: <strong>Ai sử dụng hệ thống?</strong>, Ai quản trị hệ thống?, Hệ thống tương tác với hệ thống nào khác?, Ai quan tâm đến kết quả xử lý?"
+            },
+
+            // Class Diagram
+            {
+                id: 13,
+                category: "class",
+                categoryName: "Biểu đồ Lớp",
+                question: "Biểu đồ lớp (Class Diagram) mô tả khía cạnh nào của hệ thống?",
+                options: [
+                    "Hành vi động của hệ thống",
+                    "Cấu trúc tĩnh của hệ thống",
+                    "Luồng dữ liệu của hệ thống",
+                    "Giao diện người dùng"
+                ],
+                correct: 1,
+                explanation: "Biểu đồ lớp mô tả <strong>cấu trúc tĩnh</strong> của hệ thống: các lớp, thuộc tính, phương thức và quan hệ giữa các lớp. Đây là biểu đồ quan trọng nhất trong thiết kế hướng đối tượng."
+            },
+            {
+                id: 14,
+                category: "class",
+                categoryName: "Biểu đồ Lớp",
+                question: "Quan hệ 'Kết nhập' (Aggregation) được ký hiệu bằng gì trong UML?",
+                options: [
+                    "Hình thoi đặc (◆)",
+                    "Hình thoi rỗng (◇)",
+                    "Tam giác rỗng (△)",
+                    "Mũi tên đứt nét (- - ->)"
+                ],
+                correct: 1,
+                explanation: "<strong>Aggregation (◇)</strong> biểu diễn quan hệ 'có một' (has-a) mà phần tử có thể tồn tại độc lập. <strong>Composition (◆)</strong> là kết nhập chặt - phần tử không tồn tại độc lập. <strong>Generalization (△)</strong> là kế thừa."
+            },
+            {
+                id: 15,
+                category: "class",
+                categoryName: "Biểu đồ Lớp",
+                question: "Bội số '1..*' trong quan hệ giữa hai lớp có ý nghĩa gì?",
+                options: [
+                    "Chính xác 1 đối tượng",
+                    "Không hoặc nhiều đối tượng",
+                    "Một hoặc nhiều đối tượng",
+                    "Không hoặc một đối tượng"
+                ],
+                correct: 2,
+                explanation: "Các bội số trong UML: <strong>'1'</strong> = chính xác 1, <strong>'*' hoặc '0..*'</strong> = không hoặc nhiều, <strong>'1..*'</strong> = một hoặc nhiều, <strong>'0..1'</strong> = không hoặc một, <strong>'n..m'</strong> = từ n đến m."
+            },
+            {
+                id: 16,
+                category: "class",
+                categoryName: "Biểu đồ Lớp",
+                question: "Quan hệ 'Tổng quát hóa' (Generalization) tương ứng với khái niệm gì trong OOP?",
+                options: [
+                    "Đóng gói (Encapsulation)",
+                    "Đa hình (Polymorphism)",
+                    "Kế thừa (Inheritance)",
+                    "Liên kết (Association)"
+                ],
+                correct: 2,
+                explanation: "<strong>Tổng quát hóa (Generalization)</strong> trong UML tương ứng với <strong>Kế thừa (Inheritance)</strong> trong OOP. Nó biểu diễn quan hệ 'là một' (is-a) giữa lớp con và lớp cha, ký hiệu bằng tam giác rỗng △."
+            },
+            {
+                id: 17,
+                category: "class",
+                categoryName: "Biểu đồ Lớp",
+                question: "Lớp trừu tượng (Abstract Class) có đặc điểm gì?",
+                options: [
+                    "Có thể tạo đối tượng trực tiếp",
+                    "Không thể tạo đối tượng trực tiếp",
+                    "Không có phương thức",
+                    "Không có thuộc tính"
+                ],
+                correct: 1,
+                explanation: "<strong>Lớp trừu tượng</strong> là lớp KHÔNG thể tạo đối tượng trực tiếp. Nó được đánh dấu bằng {abstract} và thường chứa các phương thức trừu tượng (chưa có nội dung). Các lớp con cụ thể phải implement các phương thức này."
+            },
+            {
+                id: 18,
+                category: "class",
+                categoryName: "Biểu đồ Lớp",
+                question: "Sự khác biệt giữa Aggregation và Composition là gì?",
+                options: [
+                    "Không có sự khác biệt",
+                    "Composition có chu kỳ sống phụ thuộc, Aggregation thì không",
+                    "Aggregation có chu kỳ sống phụ thuộc, Composition thì không",
+                    "Aggregation dùng cho lớp, Composition dùng cho đối tượng"
+                ],
+                correct: 1,
+                explanation: "<strong>Composition (◆)</strong>: Phần tử KHÔNG tồn tại độc lập - khi xóa tổng thể thì xóa cả bộ phận (ví dụ: Đơn hàng - Dòng đơn hàng). <strong>Aggregation (◇)</strong>: Phần tử CÓ THỂ tồn tại độc lập (ví dụ: Khoa - Giảng viên)."
+            },
+            {
+                id: 19,
+                category: "class",
+                categoryName: "Biểu đồ Lớp",
+                question: "Quan hệ phụ thuộc (Dependency) được ký hiệu như thế nào?",
+                options: [
+                    "Đường thẳng liền",
+                    "Mũi tên đứt nét (- - ->)",
+                    "Hình thoi rỗng",
+                    "Tam giác rỗng"
+                ],
+                correct: 1,
+                explanation: "<strong>Quan hệ phụ thuộc (Dependency)</strong> được ký hiệu bằng mũi tên đứt nét <strong>(- - ->)</strong>. Nó cho biết một lớp sử dụng tạm thời lớp khác (ví dụ: dùng làm tham số hoặc biến cục bộ)."
+            },
+            {
+                id: 20,
+                category: "class",
+                categoryName: "Biểu đồ Lớp",
+                question: "Stereotype <<boundary>> dùng để đánh dấu loại lớp nào?",
+                options: [
+                    "Lớp lưu trữ dữ liệu",
+                    "Lớp điều khiển logic",
+                    "Lớp giao diện với bên ngoài",
+                    "Lớp tiện ích"
+                ],
+                correct: 2,
+                explanation: "Ba stereotype phổ biến: <strong><<boundary>></strong> - lớp biên/giao diện với bên ngoài, <strong><<entity>></strong> - lớp thực thể/lưu trữ dữ liệu, <strong><<control>></strong> - lớp điều khiển/điều phối hoạt động."
+            },
+
+            // Sequence Diagram
+            {
+                id: 21,
+                category: "sequence",
+                categoryName: "Biểu đồ Trình tự",
+                question: "Biểu đồ trình tự (Sequence Diagram) mô tả điều gì?",
+                options: [
+                    "Cấu trúc tĩnh của các lớp",
+                    "Sự tương tác giữa các đối tượng theo thời gian",
+                    "Các trạng thái của một đối tượng",
+                    "Luồng công việc của hệ thống"
+                ],
+                correct: 1,
+                explanation: "Biểu đồ trình tự mô tả <strong>sự tương tác giữa các đối tượng theo trình tự thời gian</strong> để thực hiện một ca sử dụng. Thời gian chạy từ trên xuống dưới theo đường đời (lifeline)."
+            },
+            {
+                id: 22,
+                category: "sequence",
+                categoryName: "Biểu đồ Trình tự",
+                question: "Đường đứt nét đi xuống từ đối tượng trong biểu đồ trình tự được gọi là gì?",
+                options: [
+                    "Message (Thông điệp)",
+                    "Lifeline (Đường đời)",
+                    "Activation (Kích hoạt)",
+                    "Return (Trả về)"
+                ],
+                correct: 1,
+                explanation: "<strong>Lifeline (Đường đời)</strong> là đường đứt nét đi từ đối tượng xuống dưới, biểu diễn sự tồn tại của đối tượng theo thời gian. <strong>Activation</strong> là hình chữ nhật trên lifeline thể hiện thời gian đối tượng đang hoạt động."
+            },
+            {
+                id: 23,
+                category: "sequence",
+                categoryName: "Biểu đồ Trình tự",
+                question: "Khi một đối tượng nhận thông điệp msg(), điều gì phải đúng?",
+                options: [
+                    "Đối tượng đó phải là tác nhân",
+                    "Lớp của đối tượng đó phải có phương thức msg()",
+                    "Thông điệp phải trả về giá trị",
+                    "Đối tượng phải ở trạng thái active"
+                ],
+                correct: 1,
+                explanation: "Quy tắc quan trọng: <strong>Khi có thông điệp msg() gửi đến cho một đối tượng, thì lớp của đối tượng đó PHẢI có phương thức msg()</strong>. Đây là cách để xác định các phương thức của lớp từ biểu đồ trình tự."
+            },
+            {
+                id: 24,
+                category: "sequence",
+                categoryName: "Biểu đồ Trình tự",
+                question: "Thông điệp đồng bộ (Synchronous) trong biểu đồ trình tự được ký hiệu như thế nào?",
+                options: [
+                    "Mũi tên đứt nét",
+                    "Mũi tên liền với đầu đặc",
+                    "Mũi tên liền với đầu rỗng",
+                    "Đường thẳng không có mũi tên"
+                ],
+                correct: 1,
+                explanation: "<strong>Thông điệp đồng bộ</strong> (gọi hàm và chờ kết quả): mũi tên liền với đầu đặc <strong>─────────></strong>. <strong>Thông điệp trả về</strong>: mũi tên đứt nét <strong><- - - - - -</strong>."
+            },
+            {
+                id: 25,
+                category: "sequence",
+                categoryName: "Biểu đồ Trình tự",
+                question: "Ký hiệu 'loop' trong biểu đồ trình tự dùng để làm gì?",
+                options: [
+                    "Đánh dấu điều kiện",
+                    "Biểu diễn vòng lặp",
+                    "Biểu diễn xử lý song song",
+                    "Biểu diễn lựa chọn"
+                ],
+                correct: 1,
+                explanation: "Các ký hiệu điều khiển: <strong>loop</strong> - vòng lặp, <strong>opt</strong> - tùy chọn (optional), <strong>alt</strong> - lựa chọn (alternative), <strong>par</strong> - song song (parallel)."
+            },
+            {
+                id: 26,
+                category: "sequence",
+                categoryName: "Biểu đồ Trình tự",
+                question: "Trong biểu đồ trình tự, đối tượng được biểu diễn như thế nào?",
+                options: [
+                    "Hình elip",
+                    "Hình chữ nhật với tên :TenLop",
+                    "Hình người que",
+                    "Hình thoi"
+                ],
+                correct: 1,
+                explanation: "Đối tượng trong biểu đồ trình tự được biểu diễn bằng <strong>hình chữ nhật</strong> với tên theo format <strong>tenDoiTuong:TenLop</strong> hoặc <strong>:TenLop</strong> (đối tượng ẩn danh). Tên thường được gạch chân."
+            },
+
+            // State Diagram
+            {
+                id: 27,
+                category: "state",
+                categoryName: "Biểu đồ Trạng thái",
+                question: "Biểu đồ trạng thái (State Diagram) mô tả điều gì?",
+                options: [
+                    "Cấu trúc của các lớp",
+                    "Các trạng thái và sự chuyển đổi trạng thái của một đối tượng",
+                    "Luồng công việc của hệ thống",
+                    "Sự tương tác giữa các đối tượng"
+                ],
+                correct: 1,
+                explanation: "Biểu đồ trạng thái mô tả <strong>các trạng thái khác nhau</strong> của một đối tượng và cách đối tượng <strong>chuyển từ trạng thái này sang trạng thái khác</strong> khi có sự kiện xảy ra."
+            },
+            {
+                id: 28,
+                category: "state",
+                categoryName: "Biểu đồ Trạng thái",
+                question: "Trạng thái bắt đầu (Initial State) được ký hiệu như thế nào?",
+                options: [
+                    "Hình tròn đặc ●",
+                    "Hình tròn có chấm bên trong ◉",
+                    "Hình chữ nhật góc tròn",
+                    "Hình thoi"
+                ],
+                correct: 0,
+                explanation: "Ký hiệu trạng thái: <strong>● (tròn đặc)</strong> - trạng thái bắt đầu, <strong>◉ (tròn có chấm)</strong> - trạng thái kết thúc, <strong>hình chữ nhật góc tròn</strong> - trạng thái thông thường."
+            },
+            {
+                id: 29,
+                category: "state",
+                categoryName: "Biểu đồ Trạng thái",
+                question: "Trong một trạng thái, 'entry' action là gì?",
+                options: [
+                    "Hành động thực hiện khi ở trong trạng thái",
+                    "Hành động thực hiện khi VÀO trạng thái",
+                    "Hành động thực hiện khi RA khỏi trạng thái",
+                    "Điều kiện để chuyển trạng thái"
+                ],
+                correct: 1,
+                explanation: "Trong trạng thái: <strong>entry/</strong> - hành động khi VÀO trạng thái, <strong>do/</strong> - hành động KHI Ở TRONG trạng thái, <strong>exit/</strong> - hành động khi RA KHỎI trạng thái."
+            },
+            {
+                id: 30,
+                category: "state",
+                categoryName: "Biểu đồ Trạng thái",
+                question: "Sự chuyển trạng (Transition) được kích hoạt bởi điều gì?",
+                options: [
+                    "Thuộc tính của đối tượng",
+                    "Sự kiện (Event)",
+                    "Phương thức của lớp",
+                    "Quan hệ giữa các lớp"
+                ],
+                correct: 1,
+                explanation: "<strong>Sự kiện (Event)</strong> là nguyên nhân gây ra sự chuyển trạng. Sự kiện có thể là: thông điệp nhận được, điều kiện trở thành đúng, hết thời gian chờ (timeout), hoặc lỗi xảy ra."
+            },
+            {
+                id: 31,
+                category: "state",
+                categoryName: "Biểu đồ Trạng thái",
+                question: "Cú pháp đầy đủ của một transition là gì?",
+                options: [
+                    "trạng_thái / hành_động",
+                    "sự_kiện [điều_kiện] / hành_động",
+                    "lớp.phương_thức()",
+                    "đối_tượng : lớp"
+                ],
+                correct: 1,
+                explanation: "Cú pháp transition: <strong>sự_kiện [điều_kiện] / hành_động</strong>. Ví dụ: <code>click [x > 0] / save()</code> nghĩa là khi có sự kiện click và x > 0 thì thực hiện hành động save()."
+            },
+            {
+                id: 32,
+                category: "state",
+                categoryName: "Biểu đồ Trạng thái",
+                question: "Khi nào nên sử dụng biểu đồ trạng thái?",
+                options: [
+                    "Cho tất cả các lớp trong hệ thống",
+                    "Cho các lớp có nhiều trạng thái và hành vi phức tạp",
+                    "Chỉ cho lớp giao diện",
+                    "Chỉ cho lớp dữ liệu"
+                ],
+                correct: 1,
+                explanation: "Biểu đồ trạng thái <strong>không cần thiết cho tất cả các lớp</strong>. Nó hữu ích cho những lớp có <strong>nhiều trạng thái khác nhau</strong> và <strong>hành vi phức tạp</strong> phụ thuộc vào trạng thái (ví dụ: Đơn hàng, Phiên đăng nhập)."
+            },
+
+            // Activity Diagram
+            {
+                id: 33,
+                category: "activity",
+                categoryName: "Biểu đồ Hoạt động",
+                question: "Biểu đồ hoạt động (Activity Diagram) tập trung mô tả điều gì?",
+                options: [
+                    "Cấu trúc của các lớp",
+                    "Luồng công việc và thứ tự các hành động",
+                    "Các trạng thái của một đối tượng",
+                    "Quan hệ giữa các lớp"
+                ],
+                correct: 1,
+                explanation: "Biểu đồ hoạt động mô tả <strong>luồng công việc (workflow)</strong> hoặc <strong>thuật toán xử lý</strong>, tập trung vào thứ tự thực hiện các hành động. Nó giống như lưu đồ (flowchart) nhưng mạnh hơn."
+            },
+            {
+                id: 34,
+                category: "activity",
+                categoryName: "Biểu đồ Hoạt động",
+                question: "Hình thoi (◇) trong biểu đồ hoạt động biểu diễn điều gì?",
+                options: [
+                    "Hành động",
+                    "Điểm quyết định (Decision)",
+                    "Điểm bắt đầu",
+                    "Điểm kết thúc"
+                ],
+                correct: 1,
+                explanation: "<strong>Hình thoi (◇)</strong> biểu diễn <strong>điểm quyết định (Decision)</strong> - nơi luồng được rẽ nhánh dựa trên điều kiện. Có thể có nhiều nhánh ra với các điều kiện khác nhau."
+            },
+            {
+                id: 35,
+                category: "activity",
+                categoryName: "Biểu đồ Hoạt động",
+                question: "Thanh đồng bộ (Synchronization Bar) dùng để làm gì?",
+                options: [
+                    "Biểu diễn điều kiện",
+                    "Biểu diễn fork (chia) và join (gộp) các luồng song song",
+                    "Biểu diễn vòng lặp",
+                    "Biểu diễn hành động"
+                ],
+                correct: 1,
+                explanation: "<strong>Thanh đồng bộ (▬▬▬)</strong> dùng để: <strong>Fork</strong> - chia một luồng thành nhiều luồng song song, <strong>Join</strong> - gộp nhiều luồng song song thành một luồng. Các luồng sau fork thực hiện đồng thời."
+            },
+            {
+                id: 36,
+                category: "activity",
+                categoryName: "Biểu đồ Hoạt động",
+                question: "'Làn bơi' (Swimlane) trong biểu đồ hoạt động dùng để làm gì?",
+                options: [
+                    "Biểu diễn thời gian",
+                    "Phân chia trách nhiệm giữa các đối tượng/bộ phận",
+                    "Biểu diễn dữ liệu",
+                    "Biểu diễn điều kiện"
+                ],
+                correct: 1,
+                explanation: "<strong>Swimlane (Làn bơi)</strong> là các cột/hàng chia biểu đồ thành các vùng, mỗi vùng đại diện cho một <strong>đối tượng, bộ phận, hoặc vai trò</strong> chịu trách nhiệm thực hiện các hành động trong vùng đó."
+            },
+            {
+                id: 37,
+                category: "activity",
+                categoryName: "Biểu đồ Hoạt động",
+                question: "Hành động (Action) trong biểu đồ hoạt động được ký hiệu như thế nào?",
+                options: [
+                    "Hình tròn",
+                    "Hình chữ nhật góc tròn",
+                    "Hình thoi",
+                    "Hình elip"
+                ],
+                correct: 1,
+                explanation: "<strong>Hành động (Action)</strong> được biểu diễn bằng <strong>hình chữ nhật góc tròn</strong> chứa tên hành động. Đây cũng là ký hiệu giống với trạng thái trong biểu đồ trạng thái."
+            },
+            {
+                id: 38,
+                category: "activity",
+                categoryName: "Biểu đồ Hoạt động",
+                question: "Điểm kết thúc (Final Node) trong biểu đồ hoạt động được ký hiệu như thế nào?",
+                options: [
+                    "Hình tròn đặc ●",
+                    "Hình tròn có chấm bên trong ◉",
+                    "Hình chữ X trong vòng tròn",
+                    "Hình thoi"
+                ],
+                correct: 1,
+                explanation: "Giống biểu đồ trạng thái: <strong>● (tròn đặc)</strong> - điểm bắt đầu (Initial Node), <strong>◉ (tròn có chấm)</strong> - điểm kết thúc (Final Node). Có thể có nhiều điểm kết thúc trong một biểu đồ."
+            },
+
+            // Collaboration Diagram
+            {
+                id: 39,
+                category: "collaboration",
+                categoryName: "Biểu đồ Cộng tác",
+                question: "Biểu đồ cộng tác (Collaboration Diagram) khác biểu đồ trình tự ở điểm nào?",
+                options: [
+                    "Không mô tả sự tương tác",
+                    "Tập trung vào ngữ cảnh và không gian, không theo thời gian",
+                    "Chỉ dùng cho một đối tượng",
+                    "Không có thông điệp"
+                ],
+                correct: 1,
+                explanation: "Biểu đồ cộng tác và trình tự đều mô tả sự tương tác. Khác biệt: <strong>Trình tự</strong> theo chiều thời gian (từ trên xuống), <strong>Cộng tác</strong> theo ngữ cảnh không gian (các đối tượng và liên kết)."
+            },
+            {
+                id: 40,
+                category: "collaboration",
+                categoryName: "Biểu đồ Cộng tác",
+                question: "Thông điệp trong biểu đồ cộng tác được đánh số như thế nào?",
+                options: [
+                    "Theo alphabet",
+                    "Theo thứ tự phân cấp (1, 1.1, 1.2, 2, ...)",
+                    "Không cần đánh số",
+                    "Theo tên phương thức"
+                ],
+                correct: 1,
+                explanation: "Thông điệp được đánh số <strong>theo thứ tự phân cấp</strong>: 1 (thông điệp đầu), 1.1 (thông điệp con của 1), 1.2 (thông điệp thứ 2 trong 1), 2 (thông điệp tiếp theo cùng cấp với 1), v.v."
+            },
+            {
+                id: 41,
+                category: "collaboration",
+                categoryName: "Biểu đồ Cộng tác",
+                question: "Ký hiệu '*[i:=1..n]' trước thông điệp trong biểu đồ cộng tác có ý nghĩa gì?",
+                options: [
+                    "Điều kiện thực hiện",
+                    "Thông điệp được lặp n lần",
+                    "Giá trị trả về",
+                    "Tên đối tượng"
+                ],
+                correct: 1,
+                explanation: "<strong>*[i:=1..n]</strong> nghĩa là thông điệp được <strong>lặp lại n lần</strong>. Ký hiệu <strong>*</strong> biểu thị lặp, <strong>[điều_kiện]</strong> biểu thị điều kiện thực hiện thông điệp."
+            },
+            {
+                id: 42,
+                category: "collaboration",
+                categoryName: "Biểu đồ Cộng tác",
+                question: "Biểu đồ cộng tác thể hiện điều gì về hoạt động của hệ thống?",
+                options: [
+                    "Cấu trúc dữ liệu",
+                    "Thuật toán để thực thi hành động",
+                    "Giao diện người dùng",
+                    "Cấu trúc cơ sở dữ liệu"
+                ],
+                correct: 1,
+                explanation: "Biểu đồ cộng tác <strong>thể hiện thuật toán</strong> để thực thi một hành động của hệ thống. Qua biểu đồ này, ta thấy rõ các đối tượng tham gia và cách chúng phối hợp với nhau."
+            },
+            {
+                id: 43,
+                category: "collaboration",
+                categoryName: "Biểu đồ Cộng tác",
+                question: "Cú pháp 'x := msg()' trong biểu đồ cộng tác có ý nghĩa gì?",
+                options: [
+                    "Gọi phương thức msg và gán kết quả vào biến x",
+                    "Tạo đối tượng mới tên x",
+                    "Điều kiện để gọi msg",
+                    "Hủy đối tượng x"
+                ],
+                correct: 0,
+                explanation: "Cú pháp <strong>x := msg()</strong> nghĩa là gọi phương thức <strong>msg()</strong> và gán giá trị trả về vào biến <strong>x</strong>. Đây là cách biểu diễn thông điệp có giá trị trả về."
+            },
+
+            // Mixed/General Questions
+            {
+                id: 44,
+                category: "oop",
+                categoryName: "Tổng hợp",
+                question: "Thứ tự đúng của quy trình phát triển phần mềm hướng đối tượng là gì?",
+                options: [
+                    "Thiết kế → Phân tích → Lập trình → Kiểm thử",
+                    "Xác định yêu cầu → Phân tích → Thiết kế → Lập trình → Kiểm thử",
+                    "Lập trình → Phân tích → Thiết kế → Kiểm thử",
+                    "Phân tích → Lập trình → Thiết kế → Kiểm thử"
+                ],
+                correct: 1,
+                explanation: "Quy trình đúng: <strong>Xác định yêu cầu</strong> (Use Case) → <strong>Phân tích</strong> (Class, Sequence) → <strong>Thiết kế</strong> (chi tiết hóa) → <strong>Lập trình</strong> → <strong>Kiểm thử</strong> → Triển khai."
+            },
+            {
+                id: 45,
+                category: "class",
+                categoryName: "Tổng hợp",
+                question: "Để tìm các lớp đối tượng trong giai đoạn phân tích, ta thường tìm trong đặc tả yêu cầu các từ loại nào?",
+                options: [
+                    "Động từ",
+                    "Danh từ",
+                    "Tính từ",
+                    "Trạng từ"
+                ],
+                correct: 1,
+                explanation: "Để tìm <strong>lớp</strong>: tìm <strong>danh từ</strong> (người, vật, khái niệm). Để tìm <strong>phương thức</strong>: tìm <strong>động từ</strong>. Để tìm <strong>thuộc tính</strong>: tìm danh từ mô tả đặc điểm."
+            },
+            {
+                id: 46,
+                category: "sequence",
+                categoryName: "Tổng hợp",
+                question: "Từ biểu đồ trình tự, ta có thể xác định được thành phần nào của lớp?",
+                options: [
+                    "Chỉ thuộc tính",
+                    "Chỉ quan hệ kế thừa",
+                    "Các phương thức của lớp",
+                    "Kiểu dữ liệu"
+                ],
+                correct: 2,
+                explanation: "Từ biểu đồ trình tự, khi một đối tượng nhận thông điệp <strong>msg()</strong>, ta biết lớp của đối tượng đó phải có <strong>phương thức msg()</strong>. Đây là cách xác định phương thức cho các lớp."
+            },
+            {
+                id: 47,
+                category: "usecase",
+                categoryName: "Tổng hợp",
+                question: "Mối quan hệ giữa Tác nhân và Ca sử dụng được biểu diễn bằng gì?",
+                options: [
+                    "Hình thoi",
+                    "Đường thẳng (Association)",
+                    "Tam giác",
+                    "Mũi tên đứt nét"
+                ],
+                correct: 1,
+                explanation: "Tác nhân liên kết với Ca sử dụng bằng <strong>đường thẳng (Association)</strong>. Mỗi tác nhân phải liên quan đến ít nhất một ca sử dụng và ngược lại."
+            },
+            {
+                id: 48,
+                category: "class",
+                categoryName: "Tổng hợp",
+                question: "Hợp đồng (Contract) của một phương thức bao gồm những gì?",
+                options: [
+                    "Chỉ tên phương thức",
+                    "Pre-conditions và Post-conditions",
+                    "Chỉ kiểu trả về",
+                    "Chỉ danh sách tham số"
+                ],
+                correct: 1,
+                explanation: "Hợp đồng phương thức gồm: <strong>Pre-conditions</strong> (điều kiện trước - hệ thống phải thỏa mãn trước khi thực hiện) và <strong>Post-conditions</strong> (điều kiện sau - hệ thống phải thỏa mãn sau khi thực hiện)."
+            },
+            {
+                id: 49,
+                category: "oop",
+                categoryName: "Tổng hợp",
+                question: "UML là viết tắt của cụm từ nào?",
+                options: [
+                    "Universal Modeling Language",
+                    "Unified Modeling Language",
+                    "United Modeling Language",
+                    "Unique Modeling Language"
+                ],
+                correct: 1,
+                explanation: "<strong>UML = Unified Modeling Language</strong> (Ngôn ngữ Mô hình hóa Thống nhất). UML được phát triển bởi Grady Booch, James Rumbaugh và Ivar Jacobson, kết hợp các phương pháp Booch, OMT và OOSE."
+            },
+            {
+                id: 50,
+                category: "oop",
+                categoryName: "Tổng hợp",
+                question: "Mô hình nào KHÔNG phải là mô hình phát triển phần mềm?",
+                options: [
+                    "Mô hình thác nước (Waterfall)",
+                    "Mô hình xoắn ốc (Spiral)",
+                    "Mô hình tĩnh (Static)",
+                    "Mô hình tăng trưởng (Incremental)"
+                ],
+                correct: 2,
+                explanation: "Các mô hình phát triển phần mềm: <strong>Thác nước</strong> (tuần tự), <strong>Xoắn ốc</strong> (lặp + nguyên mẫu), <strong>Tăng trưởng</strong> (chia nhỏ, phát triển dần). 'Mô hình tĩnh' không phải mô hình phát triển."
+            }
+        ];
+
+        // State variables
+        let questions = [];
+        let currentQuestionIndex = 0;
+        let correctAnswers = 0;
+        let wrongAnswers = 0;
+        let answeredQuestions = new Set();
+        let userAnswers = {};
+        let isReviewMode = false;
+
+        // DOM Elements
+        const startScreen = document.getElementById('startScreen');
+        const statsBar = document.getElementById('statsBar');
+        const categoryTabs = document.getElementById('categoryTabs');
+        const progressSection = document.getElementById('progressSection');
+        const questionCard = document.getElementById('questionCard');
+        const resultsScreen = document.getElementById('resultsScreen');
+
+        // Initialize
+        function init() {
+            setupCategoryTabs();
+        }
+
+        function setupCategoryTabs() {
+            const tabs = document.querySelectorAll('.tab-btn');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    filterQuestions(tab.dataset.category);
+                });
+            });
+        }
+
+        function filterQuestions(category) {
+            if (category === 'all') {
+                questions = [...allQuestions];
+            } else {
+                questions = allQuestions.filter(q => q.category === category);
+            }
+            shuffleArray(questions);
+            currentQuestionIndex = 0;
+            correctAnswers = 0;
+            wrongAnswers = 0;
+            answeredQuestions.clear();
+            userAnswers = {};
+            updateStats();
+            showQuestion();
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function startQuiz() {
+            startScreen.style.display = 'none';
+            statsBar.style.display = 'flex';
+            categoryTabs.style.display = 'flex';
+            progressSection.style.display = 'block';
+            questionCard.style.display = 'block';
+            
+            questions = [...allQuestions];
+            shuffleArray(questions);
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = questions[currentQuestionIndex];
+            
+            document.getElementById('questionNumber').textContent = currentQuestionIndex + 1;
+            document.getElementById('questionCategory').textContent = question.categoryName;
+            document.getElementById('questionText').textContent = question.question;
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            const letters = ['A', 'B', 'C', 'D'];
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.dataset.index = index;
+                
+                // Check if already answered
+                if (answeredQuestions.has(question.id)) {
+                    optionDiv.classList.add('disabled');
+                    if (userAnswers[question.id] === index) {
+                        optionDiv.classList.add('selected');
+                        if (index === question.correct) {
+                            optionDiv.classList.add('correct');
+                        } else {
+                            optionDiv.classList.add('wrong');
+                        }
+                    }
+                    if (index === question.correct) {
+                        optionDiv.classList.add('correct');
+                    }
+                }
+                
+                optionDiv.innerHTML = `
+                    <div class="option-letter">${letters[index]}</div>
+                    <div class="option-text">${option}</div>
+                    <div class="option-icon"></div>
+                `;
+                
+                if (!answeredQuestions.has(question.id)) {
+                    optionDiv.addEventListener('click', () => selectOption(index));
+                }
+                
+                optionsContainer.appendChild(optionDiv);
+            });
+            
+            // Show/hide explanation
+            const explanationBox = document.getElementById('explanationBox');
+            if (answeredQuestions.has(question.id)) {
+                showExplanation(question, userAnswers[question.id] === question.correct);
+            } else {
+                explanationBox.classList.remove('show');
+            }
+            
+            // Update progress
+            updateProgress();
+            
+            // Update nav buttons
+            document.getElementById('prevBtn').disabled = currentQuestionIndex === 0;
+            document.getElementById('nextBtn').textContent = 
+                currentQuestionIndex === questions.length - 1 ? 'Kết thúc →' : 'Câu tiếp →';
+        }
+
+        function selectOption(index) {
+            const question = questions[currentQuestionIndex];
+            const options = document.querySelectorAll('.option');
+            const isCorrect = index === question.correct;
+            
+            // Mark as answered
+            answeredQuestions.add(question.id);
+            userAnswers[question.id] = index;
+            
+            // Disable all options
+            options.forEach(opt => opt.classList.add('disabled'));
+            
+            // Mark selected option
+            options[index].classList.add('selected');
+            
+            // Show correct/wrong
+            if (isCorrect) {
+                options[index].classList.add('correct');
+                options[index].querySelector('.option-icon').textContent = '✓';
+                correctAnswers++;
+            } else {
+                options[index].classList.add('wrong');
+                options[index].querySelector('.option-icon').textContent = '✗';
+                options[question.correct].classList.add('correct');
+                options[question.correct].querySelector('.option-icon').textContent = '✓';
+                wrongAnswers++;
+            }
+            
+            // Show explanation
+            showExplanation(question, isCorrect);
+            
+            // Update stats
+            updateStats();
+        }
+
+        function showExplanation(question, isCorrect) {
+            const explanationBox = document.getElementById('explanationBox');
+            const explanationTitle = document.getElementById('explanationTitle');
+            const explanationIcon = document.getElementById('explanationIcon');
+            const explanationLabel = document.getElementById('explanationLabel');
+            const explanationText = document.getElementById('explanationText');
+            
+            explanationBox.classList.remove('correct', 'wrong');
+            explanationTitle.classList.remove('correct', 'wrong');
+            
+            if (isCorrect) {
+                explanationBox.classList.add('correct');
+                explanationTitle.classList.add('correct');
+                explanationIcon.textContent = '✓';
+                explanationLabel.textContent = 'Chính xác!';
+            } else {
+                explanationBox.classList.add('wrong');
+                explanationTitle.classList.add('wrong');
+                explanationIcon.textContent = '✗';
+                explanationLabel.textContent = 'Chưa đúng!';
+            }
+            
+            explanationText.innerHTML = question.explanation;
+            explanationBox.classList.add('show');
+        }
+
+        function updateStats() {
+            document.getElementById('correctCount').textContent = correctAnswers;
+            document.getElementById('wrongCount').textContent = wrongAnswers;
+            
+            const total = correctAnswers + wrongAnswers;
+            const score = total > 0 ? Math.round((correctAnswers / total) * 100) : 0;
+            document.getElementById('currentScore').textContent = score + '%';
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('progressText').textContent = 
+                `Câu ${currentQuestionIndex + 1} / ${questions.length}`;
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion();
+            }
+        }
+
+        function showResults() {
+            questionCard.style.display = 'none';
+            progressSection.style.display = 'none';
+            resultsScreen.classList.add('show');
+            resultsScreen.style.display = 'block';
+            
+            const total = correctAnswers + wrongAnswers;
+            const score = total > 0 ? Math.round((correctAnswers / total) * 100) : 0;
+            
+            document.getElementById('finalScore').textContent = score + '%';
+            document.getElementById('finalCorrect').textContent = correctAnswers;
+            document.getElementById('finalWrong').textContent = wrongAnswers;
+            
+            let message = '';
+            if (score >= 90) {
+                message = '🌟 Xuất sắc! Bạn nắm vững kiến thức rồi!';
+            } else if (score >= 70) {
+                message = '👍 Tốt lắm! Cần ôn thêm một chút nữa!';
+            } else if (score >= 50) {
+                message = '📚 Cần cố gắng thêm! Hãy xem lại lý thuyết nhé!';
+            } else {
+                message = '💪 Đừng nản! Hãy học lại và thử lại nhé!';
+            }
+            document.getElementById('resultsMessage').textContent = message;
+        }
+
+        function restartQuiz() {
+            resultsScreen.classList.remove('show');
+            resultsScreen.style.display = 'none';
+            progressSection.style.display = 'block';
+            questionCard.style.display = 'block';
+            
+            currentQuestionIndex = 0;
+            correctAnswers = 0;
+            wrongAnswers = 0;
+            answeredQuestions.clear();
+            userAnswers = {};
+            isReviewMode = false;
+            
+            shuffleArray(questions);
+            updateStats();
+            showQuestion();
+        }
+
+        function reviewQuiz() {
+            resultsScreen.classList.remove('show');
+            resultsScreen.style.display = 'none';
+            progressSection.style.display = 'block';
+            questionCard.style.display = 'block';
+            
+            isReviewMode = true;
+            currentQuestionIndex = 0;
+            showQuestion();
+        }
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
